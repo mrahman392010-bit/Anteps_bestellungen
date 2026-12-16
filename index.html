@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bestell-Zentrale | Antep's Küche</title>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #d96b27;
+      --secondary: #f2a65a;
+      --bg: #0c0e12;
+      --card: #151921;
+      --card-border: rgba(217, 107, 39, 0.28);
+      --text: #f5f6f8;
+      --muted: #9aa3b2;
+      --green: #25d366;
+      --yellow: #f5b041;
+      --red: #ff4d4f;
+      --blue: #38bdf8;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ================= PIN-SPERRE ================= */
+    .pin-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #181d27 0%, #090b0f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 9999;
+    }
+
+    .pin-screen.hidden {
+      display: none;
+    }
+
+    .pin-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .pin-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--secondary);
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    .pin-box h1 {
+      font-size: 1.45rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .pin-box p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.3rem;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.6rem;
+      letter-spacing: 8px;
+      text-align: center;
+      background: #0d1016;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      color: #ffffff;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      outline: none;
+    }
+
+    .pin-input:focus {
+      border-color: var(--secondary);
+    }
+
+    .pin-error {
+      color: var(--red);
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-height: 22px;
+      margin-bottom: 0.6rem;
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .key-btn {
+      padding: 14px 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #1c222d;
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      user-select: none;
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+      background: var(--primary);
+      color: #000;
+    }
+
+    .btn-unlock {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #0c0e12;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* ================= DASHBOARD ================= */
+    .dashboard {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .dashboard.visible {
+      display: block;
+    }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .topbar-left h2 {
+      font-size: 1.35rem;
+      color: #ffffff;
+    }
+
+    .topbar-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .top-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #1d232e;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .top-btn:hover {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    .top-btn.sound-on {
+      background: rgba(37, 211, 102, 0.16);
+      border-color: rgba(37, 211, 102, 0.5);
+      color: #9ff7be;
+    }
+
+    .top-btn.danger:hover {
+      border-color: var(--red);
+      color: #ff9c9e;
+    }
+
+    /* Statistik-Karten */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 0.9rem 1.1rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+
+    /* Filter-Zeile */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .view-tab {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .view-tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #0c0e12;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .toggle-done-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* 2-Spalten-Layout: Lieferung & Abholung getrennt */
+    .columns-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .columns-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .order-column {
+      background: rgba(21, 25, 33, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1rem;
+      min-height: 300px;
+    }
+
+    .order-column.hidden-col {
+      display: none;
+    }
+
+    .columns-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.8rem;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--card-border);
+    }
+
+    .col-header h3 {
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .col-count {
+      background: rgba(217, 107, 39, 0.2);
+      color: var(--secondary);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .empty-col {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+    }
+
+    /* Bestellkarte */
+    .order-card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .order-card.status-neu {
+      border-left-color: var(--red);
+      border-color: rgba(255, 77, 79, 0.45);
+      box-shadow: 0 0 22px rgba(255, 77, 79, 0.18);
+    }
+
+    .order-card.status-in_arbeit {
+      border-left-color: var(--yellow);
+    }
+
+    .order-card.status-erledigt {
+      border-left-color: var(--green);
+      opacity: 0.72;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .order-num {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .order-timestamp {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .pill-neu {
+      background: rgba(255, 77, 79, 0.2);
+      color: #ff9c9e;
+      border: 1px solid rgba(255, 77, 79, 0.5);
+      animation: pulseSoft 1.5s infinite;
+    }
+
+    .pill-in_arbeit {
+      background: rgba(245, 176, 65, 0.2);
+      color: #ffd38a;
+      border: 1px solid rgba(245, 176, 65, 0.5);
+    }
+
+    .pill-erledigt {
+      background: rgba(37, 211, 102, 0.16);
+      color: #9ff7be;
+      border: 1px solid rgba(37, 211, 102, 0.45);
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .time-highlight {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .customer-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.9rem;
+    }
+
+    .customer-box a {
+      color: var(--secondary);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    .items-box {
+      background: #0e1117;
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .item-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.92rem;
+    }
+
+    .item-line:last-child {
+      border-bottom: none;
+    }
+
+    .item-qty {
+      color: var(--secondary);
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    .note-box {
+      background: rgba(242, 166, 90, 0.14);
+      border: 1px solid rgba(242, 166, 90, 0.45);
+      color: #ffe2bd;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .price-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .price-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--secondary);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 5px;
+      margin-top: 3px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 4px;
+    }
+
+    .act-btn {
+      flex: 1;
+      min-width: 95px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1d232e;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .act-btn.work {
+      background: rgba(245, 176, 65, 0.18);
+      border-color: rgba(245, 176, 65, 0.5);
+      color: #ffd38a;
+    }
+
+    .act-btn.done {
+      background: rgba(37, 211, 102, 0.18);
+      border-color: rgba(37, 211, 102, 0.5);
+      color: #9ff7be;
+    }
+
+    .act-btn.maps {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    .act-btn.del {
+      flex: 0 0 auto;
+      background: rgba(255, 77, 79, 0.14);
+      border-color: rgba(255, 77, 79, 0.4);
+      color: #ff9c9e;
+    }
+
+    .demo-banner {
+      background: rgba(245, 176, 65, 0.14);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      color: #ffd38a;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .demo-banner.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PIN-SPERRBILDSCHIRM -->
+  <div id="pinScreen" class="pin-screen">
+    <div class="pin-box">
+      <span class="pin-badge">Nur für Personal</span>
+      <h1>Antep's Küche • Zentrale</h1>
+      <p>Bitte geben Sie Ihren 4–6-stelligen Zugangscode ein, um alle Bestellungen zu sehen.</p>
+
+      <input type="password" id="pinInput" class="pin-input" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
+      <div id="pinError" class="pin-error"></div>
+
+      <div class="pin-keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn" id="btnPinClear">C</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn" id="btnPinBack">⌫</button>
+      </div>
+
+      <button type="button" id="btnUnlock" class="btn-unlock">🔓 Bestellungen öffnen</button>
+    </div>
+  </div>
+
+  <!-- 2. KÜCHEN- & BESTELL-DASHBOARD -->
+  <div id="dashboard" class="dashboard">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2>🔥 Bestell-Zentrale – Antep's Küche</h2>
+        <div class="topbar-sub">
+          <span class="live-dot"></span>
+          <span id="syncStatusText">Auto-Update alle 5 Sek.</span>
+          <span id="lastUpdateText"></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btnToggleSound" class="top-btn sound-on">🔊 Ton: AN</button>
+        <button type="button" id="btnTestSound" class="top-btn">🔔 Klingel testen</button>
+        <button type="button" id="btnRefreshNow" class="top-btn">🔄 Aktualisieren</button>
+        <button type="button" id="btnClearDone" class="top-btn danger">🧹 Erledigte löschen</button>
+        <button type="button" id="btnLock" class="top-btn">🔒 Sperren</button>
+      </div>
+    </header>
+
+    <div id="demoBanner" class="demo-banner">
+      ℹ️ <strong>Lokal-Testmodus aktiv:</strong> Es ist noch keine <code>FIREBASE_DB_URL</code> eingetragen. Es werden Test-Bestellungen aus demselben Browser angezeigt.
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Offen Gesamt</div>
+        <div class="stat-value" id="statOpenTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🛵 Offene Lieferungen</div>
+        <div class="stat-value" id="statOpenDelivery">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🥡 Offene Abholungen</div>
+        <div class="stat-value" id="statOpenPickup">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Umsatz (Liste)</div>
+        <div class="stat-value" id="statRevenue">0,00 €</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="view-tabs">
+        <button type="button" class="view-tab active" data-view="alle">Alle (Getrennt)</button>
+        <button type="button" class="view-tab" data-view="lieferung">Nur Lieferung</button>
+        <button type="button" class="view-tab" data-view="abholung">Nur Abholung</button>
+      </div>
+
+      <label class="toggle-done-label">
+        <input type="checkbox" id="chkShowDone" checked>
+        Erledigte Bestellungen anzeigen
+      </label>
+    </div>
+
+    <div id="columnsGrid" class="columns-grid">
+      <!-- SPALTE 1: LIEFERUNGEN -->
+      <section id="colDelivery" class="order-column">
+        <div class="col-header">
+          <h3>🛵 Lieferungen</h3>
+          <span id="countDelivery" class="col-count">0</span>
+        </div>
+        <div id="listDelivery" class="orders-list"></div>
+      </section>
+
+      <!-- SPALTE 2: ABHOLUNGEN -->
+      <section id="colPickup" class="order-column">
+        <div class="col-header">
+          <h3>🥡 Abholungen</h3>
+          <span id="countPickup" class="col-count">0</span>
+        </div>
+        <div id="listPickup" class="orders-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EINSTELLUNGEN: PIN-CODE & DEINE FIREBASE-URL
+    // =========================================================================
+    const ZUGANGS_CODE = "123456"; // Dein 4–6-stelliger Geheimcode
+
+    // Deine eingetragene Firebase Realtime Database URL:
+    const FIREBASE_DB_URL = "https://anteps-bestellungen-default-rtdb.europe-west1.firebasedatabase.app";
+
+    const LOCAL_DEMO_ORDERS_KEY = "antepsKuecheDemoOrders_v1";
+    const SESSION_UNLOCK_KEY = "antepsKuecheAdminUnlocked";
+
+    // =========================================================================
+    // 2. KLINGELTON (WEB AUDIO API)
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function unlockAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AudioCtx) {
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function playBellChime() {
+      if (!soundEnabled) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const notes = [880, 1108.73, 1318.51];
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.65);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.7);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. PIN-LOGIK
+    // =========================================================================
+    const pinScreen = document.getElementById('pinScreen');
+    const dashboard = document.getElementById('dashboard');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+    const btnUnlock = document.getElementById('btnUnlock');
+
+    function tryUnlock() {
+      const entered = pinInput.value.trim();
+      if (entered === ZUGANGS_CODE) {
+        pinError.textContent = '';
+        unlockAudio();
+        sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+        pinScreen.classList.add('hidden');
+        dashboard.classList.add('visible');
+        startPolling();
+      } else {
+        pinError.textContent = '❌ Falscher Zahlencode!';
+        pinInput.value = '';
+      }
+    }
+
+    document.querySelectorAll('.key-btn[data-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (pinInput.value.length < 6) {
+          pinInput.value += btn.getAttribute('data-key');
+        }
+        pinError.textContent = '';
+      });
+    });
+
+    document.getElementById('btnPinClear').addEventListener('click', () => {
+      pinInput.value = '';
+      pinError.textContent = '';
+    });
+
+    document.getElementById('btnPinBack').addEventListener('click', () => {
+      pinInput.value = pinInput.value.slice(0, -1);
+      pinError.textContent = '';
+    });
+
+    btnUnlock.addEventListener('click', tryUnlock);
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') tryUnlock();
+    });
+
+    document.getElementById('btnLock').addEventListener('click', () => {
+      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      stopPolling();
+      pinInput.value = '';
+      dashboard.classList.remove('visible');
+      pinScreen.classList.remove('hidden');
+    });
+
+    if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1') {
+      pinScreen.classList.add('hidden');
+      dashboard.classList.add('visible');
+    }
+
+    // =========================================================================
+    // 4. BESTELLUNGEN LADEN, TRENNEN & AKTUALISIEREN
+    // =========================================================================
+    const btnToggleSound = document.getElementById('btnToggleSound');
+    const btnTestSound = document.getElementById('btnTestSound');
+    const btnRefreshNow = document.getElementById('btnRefreshNow');
+    const btnClearDone = document.getElementById('btnClearDone');
+    const chkShowDone = document.getElementById('chkShowDone');
+    const demoBanner = document.getElementById('demoBanner');
+    const syncStatusText = document.getElementById('syncStatusText');
+    const lastUpdateText = document.getElementById('lastUpdateText');
+
+    const columnsGrid = document.getElementById('columnsGrid');
+    const colDelivery = document.getElementById('colDelivery');
+    const colPickup = document.getElementById('colPickup');
+    const listDelivery = document.getElementById('listDelivery');
+    const listPickup = document.getElementById('listPickup');
+    const countDelivery = document.getElementById('countDelivery');
+    const countPickup = document.getElementById('countPickup');
+
+    let allOrders = [];
+    let knownOrderIds = new Set();
+    let initialLoadDone = false;
+    let pollTimer = null;
+    let currentView = 'alle';
+
+    btnToggleSound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        unlockAudio();
+        btnToggleSound.classList.add('sound-on');
+        btnToggleSound.textContent = '🔊 Ton: AN';
+      } else {
+        btnToggleSound.classList.remove('sound-on');
+        btnToggleSound.textContent = '🔇 Ton: AUS';
+      }
+    });
+
+    btnTestSound.addEventListener('click', () => {
+      const prev = soundEnabled;
+      soundEnabled = true;
+      playBellChime();
+      soundEnabled = prev;
+    });
+
+    document.querySelectorAll('.view-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentView = tab.getAttribute('data-view');
+        document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        if (currentView === 'alle') {
+          columnsGrid.classList.remove('single-col');
+          colDelivery.classList.remove('hidden-col');
+          colPickup.classList.remove('hidden-col');
+        } else if (currentView === 'lieferung') {
+          columnsGrid.classList.add('single-col');
+          colDelivery.classList.remove('hidden-col');
+          colPickup.classList.add('hidden-col');
+        } else {
+          columnsGrid.classList.add('single-col');
+          colDelivery.classList.add('hidden-col');
+          colPickup.classList.remove('hidden-col');
+        }
+      });
+    });
+
+    chkShowDone.addEventListener('change', renderOrders);
+    btnRefreshNow.addEventListener('click', fetchOrders);
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatEuro(num) {
+      return Number(num || 0).toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function getCleanDbUrl() {
+      return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+    }
+
+    async function fetchOrders() {
+      const dbUrl = getCleanDbUrl();
+      let fetched = [];
+
+      try {
+        if (dbUrl) {
+          demoBanner.classList.remove('show');
+          const res = await fetch(`${dbUrl}/bestellungen.json?t=${Date.now()}`);
+          if (!res.ok) throw new Error('Fehler beim Abruf');
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            fetched = Object.keys(data).map(key => ({
+              id: key,
+              ...data[key]
+            }));
+          }
+          syncStatusText.textContent = 'Live verbunden (alle 5 Sek.)';
+        } else {
+          demoBanner.classList.add('show');
+          const raw = localStorage.getItem(LOCAL_DEMO_ORDERS_KEY) || '[]';
+          fetched = JSON.parse(raw);
+          syncStatusText.textContent = 'Lokal-Testmodus (alle 5 Sek.)';
+        }
+
+        fetched.sort((a, b) => {
+          const dateA = new Date(a.erstelltAm || 0).getTime();
+          const dateB = new Date(b.erstelltAm || 0).getTime();
+          return dateB - dateA;
+        });
+
+        let hasNewArrival = false;
+        fetched.forEach(order => {
+          if (!knownOrderIds.has(order.id)) {
+            if (initialLoadDone && order.status === 'neu') {
+              hasNewArrival = true;
+            }
+            knownOrderIds.add(order.id);
+          }
+        });
+
+        if (hasNewArrival) {
+          playBellChime();
+        }
+        initialLoadDone = true;
+
+        allOrders = fetched;
+        lastUpdateText.textContent = '• Stand: ' + new Date().toLocaleTimeString('de-DE');
+        renderOrders();
+
+      } catch (err) {
+        syncStatusText.textContent = '⚠️ Verbindungsfehler – prüfe Internet / Firebase-URL';
+      }
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      const dbUrl = getCleanDbUrl();
+      try {
+        if (dbUrl) {
+          await fetch(`${dbUrl}/bestellungen/${encodeURIComponent(orderId)}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+          });
+        } else {
+          const raw = JSON.parse(localStorage.getItem(LOCAL_DEMO_ORDERS_KEY) || '[]');
+          const updated = raw.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+          localStorage.setItem(LOCAL_DEMO_ORDERS_KEY, JSON.stringify(updated));
+        }
+        await fetchOrders();
+      } catch (e) {
+        alert('Status konnte nicht geändert werden.');
+      }
+    }
+
+    async function deleteOrder(orderId) {
+      if (!confirm('Diese Bestellung wirklich löschen?')) return;
+      const dbUrl = getCleanDbUrl();
+      try {
+        if (dbUrl) {
+          await fetch(`${dbUrl}/bestellungen/${encodeURIComponent(orderId)}.json`, {
+            method: 'DELETE'
+          });
+        } else {
+          const raw = JSON.parse(localStorage.getItem(LOCAL_DEMO_ORDERS_KEY) || '[]');
+          const filtered = raw.filter(o => o.id !== orderId);
+          localStorage.setItem(LOCAL_DEMO_ORDERS_KEY, JSON.stringify(filtered));
+        }
+        knownOrderIds.delete(orderId);
+        await fetchOrders();
+      } catch (e) {
+        alert('Bestellung konnte nicht gelöscht werden.');
+      }
+    }
+
+    btnClearDone.addEventListener('click', async () => {
+      const doneOrders = allOrders.filter(o => o.status === 'erledigt');
+      if (doneOrders.length === 0) {
+        alert('Keine erledigten Bestellungen zum Aufräumen vorhanden.');
+        return;
+      }
+      if (!confirm(`${doneOrders.length} erledigte Bestellung(en) endgültig löschen?`)) return;
+
+      const dbUrl = getCleanDbUrl();
+      try {
+        if (dbUrl) {
+          await Promise.all(doneOrders.map(o =>
+            fetch(`${dbUrl}/bestellungen/${encodeURIComponent(o.id)}.json`, { method: 'DELETE' })
+          ));
+        } else {
+          const raw = JSON.parse(localStorage.getItem(LOCAL_DEMO_ORDERS_KEY) || '[]');
+          const remaining = raw.filter(o => o.status !== 'erledigt');
+          localStorage.setItem(LOCAL_DEMO_ORDERS_KEY, JSON.stringify(remaining));
+        }
+        await fetchOrders();
+      } catch (e) {
+        alert('Fehler beim Löschen.');
+      }
+    });
+
+    function buildOrderCardHtml(order) {
+      const status = order.status || 'neu';
+      const statusLabel = status === 'neu' ? '🔴 NEU' : (status === 'in_arbeit' ? '🟡 IN ARBEIT' : '🟢 ERLEDIGT');
+      const k = order.kunde || {};
+      const p = order.preise || {};
+      const l = order.lieferungInfo || {};
+      const isDelivery = order.typ === 'Lieferung';
+
+      const itemsHtml = (order.artikel || []).map(item => `
+        <div class="item-line">
+          <span><span class="item-qty">${escapeHtml(item.menge)}x</span>${escapeHtml(item.name)}</span>
+          <strong>${formatEuro(item.gesamt)}</strong>
+        </div>
+      `).join('');
+
+      const phoneHtml = k.telefon
+        ? `<br>📞 <a href="tel:${escapeHtml(k.telefon)}">${escapeHtml(k.telefon)}</a>`
+        : `<br><span style="color: var(--muted); font-size: 0.82rem;">Keine Telefonnummer angegeben</span>`;
+
+      let addressHtml = '';
+      if (isDelivery) {
+        addressHtml = `<br>📍 <strong>${escapeHtml(k.strasse)} ${escapeHtml(k.hausnummer)}</strong>, ${escapeHtml(k.plz)} ${escapeHtml(k.ort)}`;
+        if (k.stockwerk || k.klingel) {
+          addressHtml += `<br><span style="color: var(--muted); font-size: 0.83rem;">` +
+            (k.stockwerk ? `Stockwerk: ${escapeHtml(k.stockwerk)} ` : '') +
+            (k.klingel ? `• Klingel: ${escapeHtml(k.klingel)}` : '') +
+            `</span>`;
+        }
+        if (l.entfernungKm !== null && l.entfernungKm !== undefined) {
+          addressHtml += `<br><span style="color: #bae6fd; font-size: 0.82rem;">🚗 ${String(l.entfernungKm).replace('.', ',')} km (ca. ${escapeHtml(l.fahrzeitMin)} Min. Fahrt)</span>`;
+        }
+      }
+
+      const noteHtml = order.notiz
+        ? `<div class="note-box">📝 Hinweis: ${escapeHtml(order.notiz)}</div>`
+        : '';
+
+      const mapsBtnHtml = (isDelivery && l.googleMapsUrl)
+        ? `<a href="${escapeHtml(l.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="act-btn maps">🗺️ Route</a>`
+        : '';
+
+      return `
+        <article class="order-card status-${escapeHtml(status)}">
+          <div class="order-top">
+            <div>
+              <div class="order-num">#${escapeHtml(order.bestellNr || 'BESTELLUNG')}</div>
+              <div class="order-timestamp">Eingang: ${escapeHtml(order.datumText || '')} um ${escapeHtml(order.uhrzeitText || '')} Uhr</div>
+            </div>
+            <span class="status-pill pill-${escapeHtml(status)}">${statusLabel}</span>
+          </div>
+
+          <div class="time-highlight">
+            ${escapeHtml(order.gewuenschteZeit || 'Sofort')}
+          </div>
+
+          <div class="customer-box">
+            👤 <strong>${escapeHtml(k.name || 'Unbekannt')}</strong>
+            ${phoneHtml}
+            ${addressHtml}
+          </div>
+
+          <div class="items-box">
+            ${itemsHtml}
+          </div>
+
+          ${noteHtml}
+
+          <div class="price-box">
+            <div class="price-row"><span>Warenwert:</span><span>${formatEuro(p.warenwert)}</span></div>
+            ${p.trinkgeld > 0 ? `<div class="price-row" style="color: #9ff7be;"><span>Trinkgeld (Ausgleich):</span><span>+${formatEuro(p.trinkgeld)}</span></div>` : ''}
+            ${isDelivery ? `<div class="price-row"><span>Lieferkosten:</span><span>${formatEuro(p.lieferkosten)}</span></div>` : ''}
+            <div class="price-total"><span>Gesamtbetrag:</span><span>${formatEuro(p.gesamtbetrag)}</span></div>
+          </div>
+
+          <div class="card-actions">
+            ${status !== 'in_arbeit' && status !== 'erledigt' ? `<button type="button" class="act-btn work" onclick="updateOrderStatus('${escapeHtml(order.id)}', 'in_arbeit')">👨‍🍳 In Arbeit</button>` : ''}
+            ${status !== 'erledigt' ? `<button type="button" class="act-btn done" onclick="updateOrderStatus('${escapeHtml(order.id)}', 'erledigt')">✅ Erledigt</button>` : ''}
+            ${mapsBtnHtml}
+            <button type="button" class="act-btn del" onclick="deleteOrder('${escapeHtml(order.id)}')" title="Löschen">🗑️</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderOrders() {
+      const showDone = chkShowDone.checked;
+      const visibleOrders = showDone ? allOrders : allOrders.filter(o => o.status !== 'erledigt');
+
+      const deliveries = visibleOrders.filter(o => o.typ === 'Lieferung');
+      const pickups = visibleOrders.filter(o => o.typ !== 'Lieferung');
+
+      const openDeliveries = allOrders.filter(o => o.typ === 'Lieferung' && o.status !== 'erledigt').length;
+      const openPickups = allOrders.filter(o => o.typ !== 'Lieferung' && o.status !== 'erledigt').length;
+      const revenue = allOrders.reduce((sum, o) => sum + Number((o.preise && o.preise.gesamtbetrag) || 0), 0);
+
+      document.getElementById('statOpenTotal').textContent = openDeliveries + openPickups;
+      document.getElementById('statOpenDelivery').textContent = openDeliveries;
+      document.getElementById('statOpenPickup').textContent = openPickups;
+      document.getElementById('statRevenue').textContent = formatEuro(revenue);
+
+      countDelivery.textContent = deliveries.length;
+      countPickup.textContent = pickups.length;
+
+      listDelivery.innerHTML = deliveries.length > 0
+        ? deliveries.map(buildOrderCardHtml).join('')
+        : `<div class="empty-col">Aktuell keine Lieferungen.</div>`;
+
+      listPickup.innerHTML = pickups.length > 0
+        ? pickups.map(buildOrderCardHtml).join('')
+        : `<div class="empty-col">Aktuell keine Abholungen.</div>`;
+    }
+
+    function startPolling() {
+      fetchOrders();
+      stopPolling();
+      pollTimer = setInterval(fetchOrders, 5000);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === LOCAL_DEMO_ORDERS_KEY && dashboard.classList.contains('visible')) {
+        fetchOrders();
+      }
+    });
+
+    if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1') {
+      startPolling();
+    }
+  </script>
+</body>
+</html>
