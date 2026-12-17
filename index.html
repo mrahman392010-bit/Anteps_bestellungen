@@ -35,8 +35,8 @@
       min-height: 100vh;
     }
 
-    /* ================= PIN-SPERRE ================= */
-    .pin-screen {
+    /* ================= LOGIN-SPERRE ================= */
+    .login-screen {
       position: fixed;
       inset: 0;
       background: radial-gradient(circle at center, #181d27 0%, #090b0f 100%);
@@ -47,22 +47,22 @@
       z-index: 9999;
     }
 
-    .pin-screen.hidden {
+    .login-screen.hidden {
       display: none;
     }
 
-    .pin-box {
+    .login-box {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 20px;
-      padding: 2rem 1.5rem;
+      padding: 2rem 1.6rem;
       text-align: center;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
     }
 
-    .pin-badge {
+    .login-badge {
       display: inline-block;
       font-size: 0.75rem;
       text-transform: uppercase;
@@ -72,68 +72,54 @@
       font-weight: 700;
     }
 
-    .pin-box h1 {
+    .login-box h1 {
       font-size: 1.45rem;
       margin-bottom: 0.4rem;
     }
 
-    .pin-box p {
+    .login-box p {
       font-size: 0.88rem;
       color: var(--muted);
-      margin-bottom: 1.3rem;
+      margin-bottom: 1.4rem;
     }
 
-    .pin-input {
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      text-align: left;
+    }
+
+    .login-input {
       width: 100%;
-      padding: 12px;
-      font-size: 1.6rem;
-      letter-spacing: 8px;
-      text-align: center;
+      padding: 12px 14px;
+      font-size: 0.98rem;
       background: #0d1016;
-      border: 2px solid var(--card-border);
-      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
       color: #ffffff;
-      font-weight: 700;
-      margin-bottom: 0.8rem;
       outline: none;
     }
 
-    .pin-input:focus {
+    .login-input:focus {
       border-color: var(--secondary);
     }
 
-    .pin-error {
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .login-error {
       color: var(--red);
       font-size: 0.85rem;
       font-weight: 600;
-      min-height: 22px;
-      margin-bottom: 0.6rem;
-    }
-
-    .pin-keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 1rem;
-    }
-
-    .key-btn {
-      padding: 14px 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: #1c222d;
-      color: #ffffff;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
-      user-select: none;
-    }
-
-    .key-btn:active {
-      transform: scale(0.95);
-      background: var(--primary);
-      color: #000;
+      min-height: 20px;
+      text-align: center;
     }
 
     .btn-unlock {
@@ -146,6 +132,11 @@
       font-weight: 800;
       font-size: 1rem;
       cursor: pointer;
+    }
+
+    .btn-unlock:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* ================= DASHBOARD ================= */
@@ -231,7 +222,6 @@
       color: #ff9c9e;
     }
 
-    /* Statistik-Karten */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -260,7 +250,6 @@
       margin-top: 2px;
     }
 
-    /* Filter-Zeile */
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
@@ -304,7 +293,6 @@
       user-select: none;
     }
 
-    /* 2-Spalten-Layout: Lieferung & Abholung getrennt */
     .columns-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -374,7 +362,6 @@
       border-radius: 12px;
     }
 
-    /* Bestellkarte */
     .order-card {
       background: var(--card);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -585,51 +572,27 @@
       border-color: rgba(255, 77, 79, 0.4);
       color: #ff9c9e;
     }
-
-    .demo-banner {
-      background: rgba(245, 176, 65, 0.14);
-      border: 1px solid rgba(245, 176, 65, 0.45);
-      color: #ffd38a;
-      padding: 0.7rem 1rem;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      margin-bottom: 1rem;
-      display: none;
-    }
-
-    .demo-banner.show {
-      display: block;
-    }
   </style>
 </head>
 <body>
 
-  <!-- 1. PIN-SPERRBILDSCHIRM -->
-  <div id="pinScreen" class="pin-screen">
-    <div class="pin-box">
-      <span class="pin-badge">Nur für Personal</span>
+  <!-- 1. SICHERES ADMIN-LOGIN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <span class="login-badge">Geschützter Bereich</span>
       <h1>Antep's Küche • Zentrale</h1>
-      <p>Bitte geben Sie Ihren 4–6-stelligen Zugangscode ein, um alle Bestellungen zu sehen.</p>
+      <p>Bitte mit deinem persönlichen Firebase-Admin-Konto anmelden, um Bestellungen abzurufen.</p>
 
-      <input type="password" id="pinInput" class="pin-input" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
-      <div id="pinError" class="pin-error"></div>
-
-      <div class="pin-keypad">
-        <button type="button" class="key-btn" data-key="1">1</button>
-        <button type="button" class="key-btn" data-key="2">2</button>
-        <button type="button" class="key-btn" data-key="3">3</button>
-        <button type="button" class="key-btn" data-key="4">4</button>
-        <button type="button" class="key-btn" data-key="5">5</button>
-        <button type="button" class="key-btn" data-key="6">6</button>
-        <button type="button" class="key-btn" data-key="7">7</button>
-        <button type="button" class="key-btn" data-key="8">8</button>
-        <button type="button" class="key-btn" data-key="9">9</button>
-        <button type="button" class="key-btn" id="btnPinClear">C</button>
-        <button type="button" class="key-btn" data-key="0">0</button>
-        <button type="button" class="key-btn" id="btnPinBack">⌫</button>
-      </div>
-
-      <button type="button" id="btnUnlock" class="btn-unlock">🔓 Bestellungen öffnen</button>
+      <form id="loginForm" class="login-form">
+        <input type="email" id="loginEmail" class="login-input" placeholder="Admin E-Mail-Adresse" autocomplete="username" required>
+        <input type="password" id="loginPassword" class="login-input" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" required>
+        <label class="remember-row">
+          <input type="checkbox" id="chkRememberEmail" checked>
+          E-Mail-Adresse auf diesem Gerät merken
+        </label>
+        <div id="loginError" class="login-error"></div>
+        <button type="submit" id="btnUnlock" class="btn-unlock">🔓 Anmelden &amp; öffnen</button>
+      </form>
     </div>
   </div>
 
@@ -640,7 +603,7 @@
         <h2>🔥 Bestell-Zentrale – Antep's Küche</h2>
         <div class="topbar-sub">
           <span class="live-dot"></span>
-          <span id="syncStatusText">Auto-Update alle 5 Sek.</span>
+          <span id="syncStatusText">Sicher verbunden (alle 5 Sek.)</span>
           <span id="lastUpdateText"></span>
         </div>
       </div>
@@ -650,13 +613,9 @@
         <button type="button" id="btnTestSound" class="top-btn">🔔 Klingel testen</button>
         <button type="button" id="btnRefreshNow" class="top-btn">🔄 Aktualisieren</button>
         <button type="button" id="btnClearDone" class="top-btn danger">🧹 Erledigte löschen</button>
-        <button type="button" id="btnLock" class="top-btn">🔒 Sperren</button>
+        <button type="button" id="btnLogout" class="top-btn">🔒 Abmelden</button>
       </div>
     </header>
-
-    <div id="demoBanner" class="demo-banner">
-      ℹ️ <strong>Lokal-Testmodus aktiv:</strong> Es ist noch keine <code>FIREBASE_DB_URL</code> eingetragen. Es werden Test-Bestellungen aus demselben Browser angezeigt.
-    </div>
 
     <div class="stats-row">
       <div class="stat-card">
@@ -713,15 +672,13 @@
 
   <script>
     // =========================================================================
-    // 1. EINSTELLUNGEN: PIN-CODE & DEINE FIREBASE-URL
+    // 1. EINSTELLUNGEN: HIER DEINEN FIREBASE WEB-API-SCHLÜSSEL EINTRAGEN
     // =========================================================================
-    const ZUGANGS_CODE = "121317"; // Dein 4–6-stelliger Geheimcode
-
-    // Deine eingetragene Firebase Realtime Database URL:
     const FIREBASE_DB_URL = "https://anteps-bestellungen-default-rtdb.europe-west1.firebasedatabase.app";
+    const FIREBASE_API_KEY = "AIzaSyDO98Dtp8IQRwhxV3TG5PQX2Jb6zSKsh18";
 
-    const LOCAL_DEMO_ORDERS_KEY = "antepsKuecheDemoOrders_v1";
-    const SESSION_UNLOCK_KEY = "antepsKuecheAdminUnlocked";
+    const SESSION_AUTH_KEY = "antepsAdminAuthSession_v1";
+    const SAVED_EMAIL_KEY = "antepsAdminSavedEmail_v1";
 
     // =========================================================================
     // 2. KLINGELTON (WEB AUDIO API)
@@ -732,12 +689,8 @@
     function unlockAudio() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx && AudioCtx) {
-          audioCtx = new AudioCtx();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
+        if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       } catch (e) {}
     }
 
@@ -753,17 +706,13 @@
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-
           gain.gain.setValueAtTime(0.001, now + idx * 0.16);
           gain.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.16 + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.65);
-
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-
           osc.start(now + idx * 0.16);
           osc.stop(now + idx * 0.16 + 0.7);
         });
@@ -771,75 +720,142 @@
     }
 
     // =========================================================================
-    // 3. PIN-LOGIK
+    // 3. FIREBASE AUTHENTICATION (REST API)
     // =========================================================================
-    const pinScreen = document.getElementById('pinScreen');
+    const loginScreen = document.getElementById('loginScreen');
     const dashboard = document.getElementById('dashboard');
-    const pinInput = document.getElementById('pinInput');
-    const pinError = document.getElementById('pinError');
+    const loginForm = document.getElementById('loginForm');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    const chkRememberEmail = document.getElementById('chkRememberEmail');
+    const loginError = document.getElementById('loginError');
     const btnUnlock = document.getElementById('btnUnlock');
 
-    function tryUnlock() {
-      const entered = pinInput.value.trim();
-      if (entered === ZUGANGS_CODE) {
-        pinError.textContent = '';
+    let authSession = null; // { idToken, refreshToken, expiresAt }
+
+    try {
+      const remembered = localStorage.getItem(SAVED_EMAIL_KEY);
+      if (remembered) loginEmail.value = remembered;
+      const savedSession = sessionStorage.getItem(SESSION_AUTH_KEY);
+      if (savedSession) authSession = JSON.parse(savedSession);
+    } catch (e) {}
+
+    function saveAuthSession(sessionObj) {
+      authSession = sessionObj;
+      try {
+        sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify(sessionObj));
+      } catch (e) {}
+    }
+
+    function clearAuthSession() {
+      authSession = null;
+      try {
+        sessionStorage.removeItem(SESSION_AUTH_KEY);
+      } catch (e) {}
+    }
+
+    async function refreshIdTokenIfNeeded(force = false) {
+      if (!authSession || !authSession.refreshToken) return null;
+      const nowMs = Date.now();
+      if (!force && authSession.idToken && authSession.expiresAt && nowMs < authSession.expiresAt - 120000) {
+        return authSession.idToken;
+      }
+
+      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(authSession.refreshToken)}`
+      });
+
+      if (!res.ok) {
+        clearAuthSession();
+        return null;
+      }
+
+      const data = await res.json();
+      const updated = {
+        idToken: data.id_token,
+        refreshToken: data.refresh_token,
+        expiresAt: Date.now() + (parseInt(data.expires_in || '3600', 10) * 1000)
+      };
+      saveAuthSession(updated);
+      return updated.idToken;
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.textContent = '';
+
+      if (!FIREBASE_API_KEY || FIREBASE_API_KEY === 'HIER_DEIN_WEB_API_SCHLUESSEL') {
+        loginError.textContent = '❌ Bitte erst FIREBASE_API_KEY im Code eintragen!';
+        return;
+      }
+
+      const email = loginEmail.value.trim();
+      const password = loginPassword.value;
+      if (!email || !password) return;
+
+      btnUnlock.disabled = true;
+      btnUnlock.textContent = '⏳ Prüfe Anmeldung...';
+
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error((data.error && data.error.message) || 'LOGIN_FAILED');
+        }
+
+        if (chkRememberEmail.checked) {
+          try { localStorage.setItem(SAVED_EMAIL_KEY, email); } catch (err) {}
+        } else {
+          try { localStorage.removeItem(SAVED_EMAIL_KEY); } catch (err) {}
+        }
+
+        saveAuthSession({
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAt: Date.now() + (parseInt(data.expiresIn || '3600', 10) * 1000)
+        });
+
         unlockAudio();
-        sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
-        pinScreen.classList.add('hidden');
+        loginPassword.value = '';
+        loginScreen.classList.add('hidden');
         dashboard.classList.add('visible');
         startPolling();
-      } else {
-        pinError.textContent = '❌ Falscher Zahlencode!';
-        pinInput.value = '';
+
+      } catch (err) {
+        loginError.textContent = '❌ E-Mail oder Passwort falsch!';
+      } finally {
+        btnUnlock.disabled = false;
+        btnUnlock.textContent = '🔓 Anmelden & öffnen';
       }
-    }
-
-    document.querySelectorAll('.key-btn[data-key]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (pinInput.value.length < 6) {
-          pinInput.value += btn.getAttribute('data-key');
-        }
-        pinError.textContent = '';
-      });
     });
 
-    document.getElementById('btnPinClear').addEventListener('click', () => {
-      pinInput.value = '';
-      pinError.textContent = '';
-    });
-
-    document.getElementById('btnPinBack').addEventListener('click', () => {
-      pinInput.value = pinInput.value.slice(0, -1);
-      pinError.textContent = '';
-    });
-
-    btnUnlock.addEventListener('click', tryUnlock);
-    pinInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') tryUnlock();
-    });
-
-    document.getElementById('btnLock').addEventListener('click', () => {
-      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+    function logoutUser() {
       stopPolling();
-      pinInput.value = '';
+      clearAuthSession();
+      allOrders = [];
+      knownOrderIds.clear();
+      initialLoadDone = false;
       dashboard.classList.remove('visible');
-      pinScreen.classList.remove('hidden');
-    });
-
-    if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1') {
-      pinScreen.classList.add('hidden');
-      dashboard.classList.add('visible');
+      loginScreen.classList.remove('hidden');
     }
+
+    document.getElementById('btnLogout').addEventListener('click', logoutUser);
 
     // =========================================================================
-    // 4. BESTELLUNGEN LADEN, TRENNEN & AKTUALISIEREN
+    // 4. BESTELLUNGEN SICHER LADEN, TRENNEN & AKTUALISIEREN
     // =========================================================================
     const btnToggleSound = document.getElementById('btnToggleSound');
     const btnTestSound = document.getElementById('btnTestSound');
     const btnRefreshNow = document.getElementById('btnRefreshNow');
     const btnClearDone = document.getElementById('btnClearDone');
     const chkShowDone = document.getElementById('chkShowDone');
-    const demoBanner = document.getElementById('demoBanner');
     const syncStatusText = document.getElementById('syncStatusText');
     const lastUpdateText = document.getElementById('lastUpdateText');
 
@@ -921,26 +937,32 @@
 
     async function fetchOrders() {
       const dbUrl = getCleanDbUrl();
-      let fetched = [];
+      let token = await refreshIdTokenIfNeeded();
+      if (!token) {
+        logoutUser();
+        return;
+      }
 
       try {
-        if (dbUrl) {
-          demoBanner.classList.remove('show');
-          const res = await fetch(`${dbUrl}/bestellungen.json?t=${Date.now()}`);
-          if (!res.ok) throw new Error('Fehler beim Abruf');
-          const data = await res.json();
-          if (data && typeof data === 'object') {
-            fetched = Object.keys(data).map(key => ({
-              id: key,
-              ...data[key]
-            }));
+        let res = await fetch(`${dbUrl}/bestellungen.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`);
+        if (res.status === 401) {
+          token = await refreshIdTokenIfNeeded(true);
+          if (!token) {
+            logoutUser();
+            loginError.textContent = '⚠️ Sitzung abgelaufen – bitte neu anmelden.';
+            return;
           }
-          syncStatusText.textContent = 'Live verbunden (alle 5 Sek.)';
-        } else {
-          demoBanner.classList.add('show');
-          const raw = localStorage.getItem(LOCAL_DEMO_ORDERS_KEY) || '[]';
-          fetched = JSON.parse(raw);
-          syncStatusText.textContent = 'Lokal-Testmodus (alle 5 Sek.)';
+          res = await fetch(`${dbUrl}/bestellungen.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`);
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const data = await res.json();
+        let fetched = [];
+        if (data && typeof data === 'object') {
+          fetched = Object.keys(data).map(key => ({
+            id: key,
+            ...data[key]
+          }));
         }
 
         fetched.sort((a, b) => {
@@ -959,34 +981,31 @@
           }
         });
 
-        if (hasNewArrival) {
-          playBellChime();
-        }
+        if (hasNewArrival) playBellChime();
         initialLoadDone = true;
 
         allOrders = fetched;
+        syncStatusText.textContent = 'Sicher verbunden (alle 5 Sek.)';
         lastUpdateText.textContent = '• Stand: ' + new Date().toLocaleTimeString('de-DE');
         renderOrders();
 
       } catch (err) {
-        syncStatusText.textContent = '⚠️ Verbindungsfehler – prüfe Internet / Firebase-URL';
+        syncStatusText.textContent = '⚠️ Zugriff verweigert oder Verbindungsfehler (UID / Regeln prüfen)';
       }
     }
 
     async function updateOrderStatus(orderId, newStatus) {
       const dbUrl = getCleanDbUrl();
+      const token = await refreshIdTokenIfNeeded();
+      if (!token) return logoutUser();
+
       try {
-        if (dbUrl) {
-          await fetch(`${dbUrl}/bestellungen/${encodeURIComponent(orderId)}.json`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: newStatus })
-          });
-        } else {
-          const raw = JSON.parse(localStorage.getItem(LOCAL_DEMO_ORDERS_KEY) || '[]');
-          const updated = raw.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
-          localStorage.setItem(LOCAL_DEMO_ORDERS_KEY, JSON.stringify(updated));
-        }
+        const res = await fetch(`${dbUrl}/bestellungen/${encodeURIComponent(orderId)}.json?auth=${encodeURIComponent(token)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (!res.ok) throw new Error('Update fehlgeschlagen');
         await fetchOrders();
       } catch (e) {
         alert('Status konnte nicht geändert werden.');
@@ -996,16 +1015,14 @@
     async function deleteOrder(orderId) {
       if (!confirm('Diese Bestellung wirklich löschen?')) return;
       const dbUrl = getCleanDbUrl();
+      const token = await refreshIdTokenIfNeeded();
+      if (!token) return logoutUser();
+
       try {
-        if (dbUrl) {
-          await fetch(`${dbUrl}/bestellungen/${encodeURIComponent(orderId)}.json`, {
-            method: 'DELETE'
-          });
-        } else {
-          const raw = JSON.parse(localStorage.getItem(LOCAL_DEMO_ORDERS_KEY) || '[]');
-          const filtered = raw.filter(o => o.id !== orderId);
-          localStorage.setItem(LOCAL_DEMO_ORDERS_KEY, JSON.stringify(filtered));
-        }
+        const res = await fetch(`${dbUrl}/bestellungen/${encodeURIComponent(orderId)}.json?auth=${encodeURIComponent(token)}`, {
+          method: 'DELETE'
+        });
+        if (!res.ok) throw new Error('Löschen fehlgeschlagen');
         knownOrderIds.delete(orderId);
         await fetchOrders();
       } catch (e) {
@@ -1022,16 +1039,13 @@
       if (!confirm(`${doneOrders.length} erledigte Bestellung(en) endgültig löschen?`)) return;
 
       const dbUrl = getCleanDbUrl();
+      const token = await refreshIdTokenIfNeeded();
+      if (!token) return logoutUser();
+
       try {
-        if (dbUrl) {
-          await Promise.all(doneOrders.map(o =>
-            fetch(`${dbUrl}/bestellungen/${encodeURIComponent(o.id)}.json`, { method: 'DELETE' })
-          ));
-        } else {
-          const raw = JSON.parse(localStorage.getItem(LOCAL_DEMO_ORDERS_KEY) || '[]');
-          const remaining = raw.filter(o => o.status !== 'erledigt');
-          localStorage.setItem(LOCAL_DEMO_ORDERS_KEY, JSON.stringify(remaining));
-        }
+        await Promise.all(doneOrders.map(o =>
+          fetch(`${dbUrl}/bestellungen/${encodeURIComponent(o.id)}.json?auth=${encodeURIComponent(token)}`, { method: 'DELETE' })
+        ));
         await fetchOrders();
       } catch (e) {
         alert('Fehler beim Löschen.');
@@ -1163,13 +1177,9 @@
       }
     }
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === LOCAL_DEMO_ORDERS_KEY && dashboard.classList.contains('visible')) {
-        fetchOrders();
-      }
-    });
-
-    if (sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1') {
+    if (authSession && authSession.refreshToken) {
+      loginScreen.classList.add('hidden');
+      dashboard.classList.add('visible');
       startPolling();
     }
   </script>
